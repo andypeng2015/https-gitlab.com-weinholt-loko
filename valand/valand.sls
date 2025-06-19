@@ -49,12 +49,21 @@
     ;; the value is from the USB HID Page Button (0x9)
     vl_mouse-press-event-button-id
     ;; symbolic name: ButtonLeft, ButtonRight, ButtonMiddle or Button{N}
-    vl_mouse-press-event-button-name
+    vl_mouse-press-event-button
     vl_mouse-press-event-released?
     vl_mouse-press-event-pressed?
     vl_mouse-press-event-x
     vl_mouse-press-event-y
     vl_mouse-press-event-raw
+
+    vl_key-press-event?
+    vl_key-press-event-released?
+    vl_key-press-event-pressed?
+    vl_key-press-event-raw
+    vl_key-press-event-key-id
+    vl_key-press-event-key
+    vl_key-press-event-mods
+    vl_key-press-event-char
 
     ;; A buffer is a memory area that stores pixels. Most are
     ;; off-screen, but the framebuffer is also a buffer.
@@ -129,6 +138,7 @@
     (loko dlists)
     (loko match)
     (loko drivers mouse) ;; for events only
+    (loko drivers keyboard) ;; for events only
     (loko valand internal)
     (loko system $host)
     (loko system unsafe))
@@ -189,10 +199,31 @@
   (fields x y raw))
 
 (define-record-type vl_mouse-press-event
-  (fields x y button-id button-name released? raw))
+  (fields x y button-id button released? raw))
 
 (define (vl_mouse-press-event-pressed? ev)
   (not (vl_mouse-press-event-released? ev)))
+
+(define-record-type vl_key-press-event
+  (fields raw))
+
+(define (vl_key-press-event-char ev)
+  (keyboard-press-event-char (vl_key-press-event-raw ev)))
+
+(define (vl_key-press-event-mods ev)
+  (keyboard-press-event-mods (vl_key-press-event-raw ev)))
+
+(define (vl_key-press-event-key-id ev)
+  (keyboard-press-event-key-id (vl_key-press-event-raw ev)))
+
+(define (vl_key-press-event-key ev)
+  (keyboard-press-event-key (vl_key-press-event-raw ev)))
+
+(define (vl_key-press-event-released? ev)
+  (keyboard-press-event-released? (vl_key-press-event-raw ev)))
+
+(define (vl_key-press-event-pressed? ev)
+  (keyboard-press-event-pressed? (vl_key-press-event-raw ev)))
 
 (define-record-type rect
   (sealed #t)
@@ -1051,14 +1082,14 @@
         [(and (mouse-press-event? e) (mouse-press-event-pressed? e))
          (let ((surf (vl_display-find/xy disp x y))
                (button-id (mouse-press-event-button-id e))
-               (button-name (mouse-press-event-button-name e)))
+               (button (mouse-press-event-button e)))
            (when surf
              (vl_player-focus-surface! player surf)
              (cond
                ((vl_surface-property surf 'DECORATING)
                 ;; Mouse events on decorations are never passed
                 ;; through to the surface.
-                (when (eqv? button-name 'ButtonLeft)
+                (when (eqv? button 'ButtonLeft)
                   (cond
                     ((vl_player-focus player) =>
                      (lambda (surf)
@@ -1068,15 +1099,15 @@
                          (let ((moving (vector (fx- sx x) (fx- sy y) surf)))
                            (vl_player-moving-set! player moving))))))))
                (else
-                (let ((e^ (make-vl_mouse-press-event x y button-id button-name #f e)))
+                (let ((e^ (make-vl_mouse-press-event x y button-id button #f e)))
                   (vl_surface-enqueue-mouse-input surf e^))))))]
 
         [(and (mouse-press-event? e) (mouse-press-event-released? e))
          (let ((button-id (mouse-press-event-button-id e))
-               (button-name (mouse-press-event-button-name e)))
+               (button (mouse-press-event-button e)))
            (cond
              ((and (vl_player-moving player)
-                   (eqv? button-name 'ButtonLeft))
+                   (eqv? button 'ButtonLeft))
               ;; Stop surface movement
               (vl_player-moving-set! player #f))
              (else
@@ -1088,11 +1119,12 @@
                      ;; through to the surface.
                      #f)
                     (else
-                     (let ((e^ (make-vl_mouse-press-event x y button-id button-name #t e)))
+                     (let ((e^ (make-vl_mouse-press-event x y button-id button #t e)))
                        (vl_surface-enqueue-mouse-input surf e^)))))))))]))))
 
 (define (vl_player-handle-keyboard-input player e)
   (cond
     ((vl_player-focus player) =>
      (lambda (surf)
-       (vl_surface-enqueue-keyboard-input surf e))))))
+       (let ((e (make-vl_key-press-event e)))
+         (vl_surface-enqueue-keyboard-input surf e)))))))
