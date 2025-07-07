@@ -153,6 +153,7 @@
                                "loko/arch/amd64/pc-syscalls"
                                "loko/arch/amd64/pc-start")
                              '())
+                       "loko/boot/info"
                        "loko/arch/amd64/pc-usermode"
                        "loko/arch/amd64/pc-ap-boot"
                        "loko/drivers/pci"
@@ -163,6 +164,7 @@
                        "loko/drivers/acpi/platform"
                        "loko/drivers/acpi/interrupts"
                        "loko/arch/amd64/pc-acpi"
+                       "loko/drivers/efi"
                        "loko/drivers/dmi"
                        "loko/drivers/utils"
                        "loko/dlists"
