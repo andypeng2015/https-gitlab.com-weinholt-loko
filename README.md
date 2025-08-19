@@ -65,6 +65,8 @@ manual`.
 See the section
 [Building Loko](https://scheme.fail/manual/loko.html#Building) in
 the manual.
+This especially applies if you should see a message like '... the system does not support #AC'
+in a virtualized environment.
 
 ## Resources
 
