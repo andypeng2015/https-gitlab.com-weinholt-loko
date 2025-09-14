@@ -5,7 +5,7 @@
 ;   * 11.2s Gauche 0.9.15
 ;   *  3.7s Guile 3.0.10 (from cache)
 ;   *  2.5s Kawa 3.1
-;   * 13.6s Loko 0.12.2 (compiled binary)
+;   *  1.7s Loko 0.12.2+ (compiled binary)
 
 (import
   (scheme base)
