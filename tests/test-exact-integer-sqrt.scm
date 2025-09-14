@@ -6,6 +6,10 @@
 ;   *  3.7s Guile 3.0.10 (from cache)
 ;   *  2.5s Kawa 3.1
 ;   *  1.7s Loko 0.12.2+ (compiled binary)
+;
+;; SPDX-License-Identifier: EUPL-1.2+
+;; This file is a part of Loko Scheme, an R6RS Scheme system
+;; Copyright © 2025 Gwen Weinholt
 
 (import
   (scheme base)
