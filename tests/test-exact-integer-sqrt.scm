@@ -14,6 +14,7 @@
 (import
   (scheme base)
   (scheme write)
+  (only (rnrs arithmetic fixnums (6)) greatest-fixnum)
 )
 
 (define MAX-EXPONENT 24) ; <---- test all [-2, 2^MAX-EXPONENT]
@@ -53,6 +54,12 @@
 
 
 ; main program
+(let ( (sError (falsify-test-exact-integer-sqrt (greatest-fixnum))) )
+  (when sError 
+    (display "failed for (greatest-fixnum), reason=")
+    (display (symbol->string sError))
+    (newline) ))
+
 (display 
   (let ( (iMax (pow 2 MAX-EXPONENT)) )
     (do ( (iCur -2 (+ 1 iCur)) )         ; start by testing some negative numbers!
@@ -64,4 +71,5 @@
           (display ", reason=")
           (display (symbol->string sError))
           (newline) )))))
+
 (newline)
